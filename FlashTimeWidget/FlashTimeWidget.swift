@@ -33,6 +33,9 @@ nonisolated struct MemoryEntry: TimelineEntry, Sendable {
     /// Rang du souvenir dans la sélection du jour, pour l'indicateur « 3/12 ».
     let index: Int
     let total: Int
+    /// Renseigné quand aujourd'hui n'a aucun souvenir : le widget montre alors
+    /// ceux de ce jour, le plus récent qui en contient, et le précise.
+    var fallbackDay: Date? = nil
 }
 
 // MARK: - Provider
@@ -97,7 +100,7 @@ nonisolated struct MemoryTimelineProvider: TimelineProvider {
         var reloadDate = midnight.addingTimeInterval(120)
 
         // MARK: Journée en cours
-        let memories = orderedMemories(for: now)
+        let (memories, fallbackDay) = dayMemories(for: now)
 
         if memories.isEmpty {
             entries.append(MemoryEntry(date: now, state: .empty, imageData: nil, index: 0, total: 0))
@@ -133,7 +136,8 @@ nonisolated struct MemoryTimelineProvider: TimelineProvider {
                         state: .memory(memory),
                         imageData: data,
                         index: displayIndex(of: memory, in: memories),
-                        total: uniqueCount(memories)
+                        total: uniqueCount(memories),
+                        fallbackDay: fallbackDay
                     )
                 )
             }
@@ -155,7 +159,7 @@ nonisolated struct MemoryTimelineProvider: TimelineProvider {
         // cas ordinaire la nuit. Sans cette entrée, l'affichage resterait figé
         // sur la veille jusqu'au prochain réveil du système.
         if includeTomorrow {
-            let tomorrow = orderedMemories(for: midnight)
+            let (tomorrow, tomorrowFallback) = dayMemories(for: midnight)
 
             if let first = tomorrow.first {
                 let data = await MemoriesFetcher.imageData(
@@ -170,7 +174,8 @@ nonisolated struct MemoryTimelineProvider: TimelineProvider {
                         state: .memory(first),
                         imageData: data,
                         index: 1,
-                        total: uniqueCount(tomorrow)
+                        total: uniqueCount(tomorrow),
+                        fallbackDay: tomorrowFallback
                     )
                 )
             } else {
@@ -186,10 +191,24 @@ nonisolated struct MemoryTimelineProvider: TimelineProvider {
     /// Souvenirs du jour, mélangés de façon déterministe : l'ordre est stable
     /// toute la journée, mais différent d'un jour à l'autre. Les photos écartées
     /// par l'utilisateur sont retirées ici.
-    private func orderedMemories(for date: Date) -> [MemoryPhoto] {
+    ///
+    /// Sans souvenir ce jour-là, on reprend ceux du jour le plus récent qui en
+    /// contient (recherche limitée à 90 jours pour rester dans le budget de
+    /// temps accordé aux widgets).
+    private func dayMemories(for date: Date) -> (rotation: [MemoryPhoto], fallbackDay: Date?) {
         let hidden = HiddenPhotos.identifiers
         let memories = MemoriesFetcher.todaysMemories(reference: date)
             .filter { !hidden.contains($0.id) }
+        if !memories.isEmpty {
+            return (rotation(of: memories, seed: date), nil)
+        }
+        if let latest = MemoriesFetcher.latestMemories(before: date, excluding: hidden, maxDays: 90) {
+            return (rotation(of: latest.memories, seed: date), latest.day)
+        }
+        return ([], nil)
+    }
+
+    private func rotation(of memories: [MemoryPhoto], seed date: Date) -> [MemoryPhoto] {
         guard memories.count > 1 else { return memories }
 
         let day = Calendar.current.startOfDay(for: date).timeIntervalSince1970

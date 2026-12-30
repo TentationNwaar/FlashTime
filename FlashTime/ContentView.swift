@@ -343,6 +343,9 @@ struct ContentView: View {
 
     private var navigatorSubtitle: String {
         if viewModel.isLoading || !viewModel.hasLoaded { return L10n.searching }
+        if let fallback = viewModel.fallbackDate {
+            return "\(L10n.latestMemory) · \(L10n.dayMonth(fallback))"
+        }
         return viewModel.memories.isEmpty ? "—" : L10n.memoriesCount(viewModel.memories.count)
     }
 
@@ -412,6 +415,9 @@ struct ContentView: View {
             emptyState
         } else {
             ScrollView {
+                if let fallback = viewModel.fallbackDate {
+                    fallbackBanner(fallback)
+                }
                 LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
                     ForEach(viewModel.groupedByYearsAgo, id: \.yearsAgo) { group in
                         Section {
@@ -435,6 +441,36 @@ struct ContentView: View {
             .opacity(viewModel.isLoading ? 0.6 : 1)
             .animation(.easeOut(duration: 0.15), value: viewModel.isLoading)
         }
+    }
+
+    /// Explique que le jour consulté est vide et que les souvenirs affichés
+    /// sont ceux du jour le plus récent qui en contient. Un toucher y mène.
+    private func fallbackBanner(_ day: Date) -> some View {
+        Button {
+            viewModel.showDay(day)
+        } label: {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "clock.arrow.circlepath")
+                    .font(.system(size: 13, weight: .light))
+                    .foregroundStyle(FT.Palette.accent)
+                    .padding(.top, 1)
+                Text(L10n.fallbackNotice(empty: viewModel.dayLabel, shown: L10n.dayMonth(day)))
+                    .font(FT.Typography.body(13))
+                    .foregroundStyle(FT.Palette.textSecondary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .light))
+                    .foregroundStyle(FT.Palette.textTertiary)
+                    .padding(.top, 2)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private var emptyState: some View {

@@ -48,6 +48,7 @@ struct MemoryWidgetView: View {
         switch entry.state {
         case .memory(let memory):
             memoryContent(memory)
+                .overlay(alignment: .topLeading) { fallbackTag }
         case .empty:
             message(
                 title: L10n.widgetEmptyTitle,
@@ -63,6 +64,27 @@ struct MemoryWidgetView: View {
                 title: L10n.appName,
                 detail: L10n.widgetPlaceholderDetail
             )
+        }
+    }
+
+    /// Étiquette « Dernier souvenir · 24 novembre » quand aujourd'hui n'a aucun
+    /// souvenir et que le widget montre ceux du jour le plus récent.
+    @ViewBuilder
+    private var fallbackTag: some View {
+        if let day = entry.fallbackDay {
+            Text(isSmall ? L10n.latestMemory : "\(L10n.latestMemory) · \(L10n.dayMonth(day))")
+                .font(FT.Typography.sectionLabel(isSmall ? 9 : 10))
+                .tracking(isSmall ? 1 : 1.6)
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 4)
+                .background(.black.opacity(0.45))
+                .overlay {
+                    Rectangle().stroke(.white.opacity(0.3), lineWidth: FT.Metric.hairline)
+                }
+                .padding(style == .polaroid ? (isSmall ? 14 : 18) : (isSmall ? 9 : 12))
         }
     }
 

@@ -7,6 +7,7 @@
 //
 
 import AVFoundation
+import Combine   // NotificationCenter.publisher (MEMBER_IMPORT_VISIBILITY)
 import AVKit
 internal import Photos
 internal import PhotosUI
@@ -16,11 +17,13 @@ import UIKit
 // MARK: - Vidéo
 
 /// Lecteur vidéo plein écran pour un souvenir. La vidéo est demandée à
-/// PhotoKit (téléchargée depuis iCloud si nécessaire) puis lue en boucle,
-/// son coupé par défaut comme dans l'app Photos.
+/// PhotoKit (téléchargée depuis iCloud si nécessaire), puis lue en boucle
+/// avec le son, dès que sa page est à l'écran.
 struct MemoryVideoView: View {
 
     let memory: MemoryPhoto
+    /// Page visible : la vidéo joue ; sinon elle est en pause.
+    let isActive: Bool
 
     @State private var player: AVPlayer?
     @State private var failed = false
@@ -29,8 +32,6 @@ struct MemoryVideoView: View {
         ZStack {
             if let player {
                 VideoPlayer(player: player)
-                    .onAppear { player.play() }
-                    .onDisappear { player.pause() }
             } else if failed {
                 Image(systemName: "exclamationmark.triangle")
                     .font(.system(size: 28, weight: .ultraLight))
@@ -43,12 +44,53 @@ struct MemoryVideoView: View {
             guard player == nil else { return }
             if let item = await MediaLoader.playerItem(for: memory.id) {
                 let player = AVPlayer(playerItem: item)
-                player.isMuted = true
+                player.actionAtItemEnd = .none
                 self.player = player
+                if isActive { play() }
             } else {
                 failed = true
             }
         }
+        .onChange(of: isActive) { _, active in
+            if active { play() } else { player?.pause() }
+        }
+        .onAppear {
+            if isActive { play() }
+        }
+        .onDisappear {
+            player?.pause()
+            VideoAudio.deactivate()
+        }
+        // Lecture en boucle, comme dans l'app Photos.
+        .onReceive(NotificationCenter.default.publisher(for: AVPlayerItem.didPlayToEndTimeNotification)) { note in
+            guard let item = note.object as? AVPlayerItem, item === player?.currentItem else { return }
+            player?.seek(to: .zero)
+            if isActive { player?.play() }
+        }
+    }
+
+    private func play() {
+        guard let player else { return }
+        VideoAudio.activate()
+        player.isMuted = false
+        player.play()
+    }
+}
+
+/// Session audio des vidéos. La catégorie « lecture » fait entendre le son
+/// même quand l'iPhone est en mode silencieux et au volume système courant :
+/// plus besoin de toucher aux boutons de volume à chaque vidéo. À la sortie,
+/// la musique éventuellement coupée reprend.
+enum VideoAudio {
+
+    static func activate() {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .moviePlayback)
+        try? session.setActive(true)
+    }
+
+    static func deactivate() {
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 }
 

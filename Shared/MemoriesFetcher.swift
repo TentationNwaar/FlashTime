@@ -69,7 +69,9 @@ nonisolated enum MemoriesFetcher {
         let options = PHFetchOptions()
         options.predicate = NSCompoundPredicate(orPredicateWithSubpredicates: predicates)
         options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
-        options.includeAssetSourceTypes = [.typeUserLibrary, .typeCloudShared, .typeiTunesSynced]
+        // Uniquement la photothèque : les albums partagés et les photos synchronisées
+        // depuis un ordinateur sont introuvables ou non supprimables dans Photos.
+        options.includeAssetSourceTypes = [.typeUserLibrary]
 
         // Vidéos : uniquement dans l'app, avec le premium.
         let result = includeVideos
@@ -117,7 +119,7 @@ nonisolated enum MemoriesFetcher {
     // MARK: - Favoris
 
     /// Recharge les souvenirs favoris, toutes dates confondues, du plus récent
-    /// au plus ancien. Les photos supprimées de la photothèque sont ignorées.
+    /// au plus ancien. Les photos supprimées ou hors photothèque sont ignorées.
     static func favoriteMemories(
         ids: Set<String>,
         reference: Date = Date(),
@@ -131,11 +133,49 @@ nonisolated enum MemoriesFetcher {
 
         var memories: [MemoryPhoto] = []
         result.enumerateObjects { asset, _, _ in
-            guard let created = asset.creationDate else { return }
+            // La recherche par identifiant peut renvoyer un ancien favori issu d'un
+            // album partagé : on le filtre sur la source de la photo elle-même.
+            guard asset.sourceType.contains(.typeUserLibrary),
+                  let created = asset.creationDate else { return }
             let yearsAgo = max(1, currentYear - calendar.component(.year, from: created))
             memories.append(memory(from: asset, created: created, yearsAgo: yearsAgo))
         }
         return memories
+    }
+
+    // MARK: - Dernier souvenir avant la date
+
+    /// Quand un jour ne contient aucun souvenir : remonte jour après jour
+    /// jusqu'au plus récent qui en contient, et renvoie ce jour avec ses
+    /// souvenirs. `excluding` retire des photos (celles masquées du widget).
+    /// Chaque essai ne lit que des métadonnées ; à exécuter hors du thread
+    /// principal dans l'app.
+    static func latestMemories(
+        before reference: Date,
+        settings: MemorySettings = .load(),
+        includeVideos: Bool = false,
+        excluding excluded: Set<String> = [],
+        maxDays: Int = 366,
+        calendar: Calendar = .current
+    ) -> (day: Date, memories: [MemoryPhoto])? {
+        // Photothèque vide (ou sélection limitée vide) : inutile de chercher.
+        let probe = PHFetchOptions()
+        probe.fetchLimit = 1
+        guard PHAsset.fetchAssets(with: .image, options: probe).count > 0 else { return nil }
+
+        for offset in 1...max(1, maxDays) {
+            guard let day = calendar.date(byAdding: .day, value: -offset, to: reference) else { continue }
+            let found = todaysMemories(
+                reference: day,
+                settings: settings,
+                includeVideos: includeVideos,
+                calendar: calendar
+            ).filter { !excluded.contains($0.id) }
+            if !found.isEmpty {
+                return (day, found)
+            }
+        }
+        return nil
     }
 
     // MARK: - Jour le plus proche

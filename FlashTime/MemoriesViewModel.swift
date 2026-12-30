@@ -23,6 +23,10 @@ final class MemoriesViewModel: ObservableObject {
     /// parcourir d'autres. Le widget, lui, reste toujours sur aujourd'hui.
     @Published private(set) var referenceDate = Date()
 
+    /// Renseigné quand le jour consulté n'a aucun souvenir : les souvenirs
+    /// affichés sont alors ceux de ce jour, le plus récent qui en contient.
+    @Published private(set) var fallbackDate: Date?
+
     /// Recherche du jour le plus proche contenant des souvenirs.
     @Published private(set) var isSearchingNearest = false
     @Published private(set) var nearestSearchFailed = false
@@ -91,6 +95,7 @@ final class MemoriesViewModel: ObservableObject {
     func reload() async {
         guard accessState.canReadLibrary else {
             memories = []
+            fallbackDate = nil
             hasLoaded = true
             return
         }
@@ -104,16 +109,27 @@ final class MemoriesViewModel: ObservableObject {
         let includeVideos = VideoMemories.isEnabled
         // La requête PhotoKit s'exécute hors du thread principal : sur une
         // grande photothèque, elle ne doit pas figer l'interface.
-        let result = await Task.detached(priority: .userInitiated) {
-            MemoriesFetcher.todaysMemories(
+        let result = await Task.detached(priority: .userInitiated) { () -> ([MemoryPhoto], Date?) in
+            let day = MemoriesFetcher.todaysMemories(
                 reference: reference,
                 settings: settings,
                 includeVideos: includeVideos
             )
+            if !day.isEmpty { return (day, nil) }
+            // Aucun souvenir ce jour-là : on montre le plus récent avant la date.
+            if let latest = MemoriesFetcher.latestMemories(
+                before: reference,
+                settings: settings,
+                includeVideos: includeVideos
+            ) {
+                return (latest.memories, latest.day)
+            }
+            return ([], nil)
         }.value
 
         guard token == loadToken else { return }
-        memories = result
+        memories = result.0
+        fallbackDate = result.1
         isLoading = false
         hasLoaded = true
         WidgetCenter.shared.reloadAllTimelines()

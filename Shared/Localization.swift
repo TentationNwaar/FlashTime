@@ -144,6 +144,9 @@ nonisolated enum L10n {
     static var selectAll: String { tr("All", "Tout", "Tutte", "Alle") }
     static var done: String { tr("Done", "Terminé", "Fine", "Fertig") }
     static var close: String { tr("Close", "Fermer", "Chiudi", "Schließen") }
+    static var openInPhotos: String {
+        tr("Open in Photos", "Ouvrir dans Photos", "Apri in Foto", "In Fotos öffnen")
+    }
     static var share: String { tr("Share", "Partager", "Condividi", "Teilen") }
     static var today: String { tr("Today", "Aujourd'hui", "Oggi", "Heute") }
     static var next: String { tr("Next", "Suivant", "Avanti", "Weiter") }
@@ -183,6 +186,17 @@ nonisolated enum L10n {
            "Votre photothèque ne contient aucune photo prise ce jour-là une année précédente. Parcourez d'autres jours avec les flèches.",
            "La tua libreria non contiene foto scattate in questo giorno negli anni precedenti. Sfoglia altri giorni con le frecce.",
            "Ihre Mediathek enthält kein Foto, das in einem früheren Jahr an diesem Tag aufgenommen wurde. Blättern Sie mit den Pfeilen durch andere Tage.")
+    }
+    static var latestMemory: String {
+        tr("Latest memory", "Dernier souvenir", "Ultimo ricordo", "Letzte Erinnerung")
+    }
+    /// Bandeau affiché quand le jour consulté n'a aucun souvenir et que l'app
+    /// montre ceux du jour le plus récent qui en contient.
+    static func fallbackNotice(empty: String, shown: String) -> String {
+        tr("No memories on \(empty). Here are the most recent ones, from \(shown).",
+           "Aucun souvenir le \(empty). Voici les plus récents, du \(shown).",
+           "Nessun ricordo il \(empty). Ecco i più recenti, del \(shown).",
+           "Keine Erinnerungen am \(empty). Hier die neuesten vom \(shown).")
     }
     static var showNearest: String {
         tr("Show nearest memories", "Voir les souvenirs les plus proches",

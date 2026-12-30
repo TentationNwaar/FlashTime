@@ -10,6 +10,7 @@ import UIKit
 ///
 /// - balayage horizontal : souvenir suivant / précédent ;
 /// - balayage vers le bas : fermeture ;
+/// - pincement ou double toucher : zoom sur la photo ;
 /// - toucher : masque ou réaffiche les commandes ;
 /// - barre inférieure : partager, masquer du widget.
 struct MemoryDetailView: View {
@@ -25,6 +26,7 @@ struct MemoryDetailView: View {
     static let light = Color(red: 0.949, green: 0.941, blue: 0.925)
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @ObservedObject private var premium = PremiumStore.shared
     @State private var favoriteIDs = FavoritePhotos.identifiers
     @State private var showPremium = false
@@ -35,6 +37,9 @@ struct MemoryDetailView: View {
     @State private var images: [String: UIImage] = [:]
     /// Force le rafraîchissement de l'état « masqué » après un changement.
     @State private var hiddenToggleCount = 0
+    /// Vrai pendant un zoom : le glissement vers le bas sert alors à se
+    /// déplacer dans la photo, plus à fermer.
+    @State private var isZoomed = false
 
     init(
         memories: [MemoryPhoto],
@@ -66,19 +71,21 @@ struct MemoryDetailView: View {
 
             TabView(selection: $currentID) {
                 ForEach(memories) { memory in
-                    DetailPage(memory: memory) { image in
-                        images[memory.id] = image
-                    }
+                    DetailPage(
+                        memory: memory,
+                        isActive: memory.id == currentID,
+                        onLoad: { image in images[memory.id] = image },
+                        onZoomChange: { zoomed in isZoomed = zoomed },
+                        onTap: toggleChrome
+                    )
                     .tag(memory.id)
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .ignoresSafeArea()
             .offset(y: dragOffset)
-            .onTapGesture {
-                withAnimation(.easeOut(duration: 0.2)) { showsChrome.toggle() }
-            }
             .simultaneousGesture(dismissGesture)
+            .onChange(of: currentID) { _, _ in isZoomed = false }
 
             if showsChrome {
                 chrome
@@ -88,6 +95,10 @@ struct MemoryDetailView: View {
         .statusBarHidden(!showsChrome)
         .sheet(isPresented: $showPremium) { PremiumView() }
         .sensoryFeedback(.selection, trigger: hiddenToggleCount)
+    }
+
+    private func toggleChrome() {
+        withAnimation(.easeOut(duration: 0.2)) { showsChrome.toggle() }
     }
 
     // MARK: - Commandes
@@ -190,6 +201,14 @@ struct MemoryDetailView: View {
                 onToggleHidden(memory)
                 hiddenToggleCount += 1
             }
+
+            // Ouvre l'app Photos. iOS ne permet pas à une autre app d'y ouvrir
+            // une photo précise : l'app s'ouvre sur sa photothèque.
+            iconButton("photo.on.rectangle", label: L10n.openInPhotos) {
+                if let url = URL(string: "photos-redirect://") {
+                    openURL(url)
+                }
+            }
         }
     }
 
@@ -223,6 +242,8 @@ struct MemoryDetailView: View {
     private var dismissGesture: some Gesture {
         DragGesture(minimumDistance: 24)
             .onChanged { value in
+                // Photo zoomée : le geste sert à se déplacer dans l'image.
+                guard !isZoomed else { return }
                 // On ne réagit qu'aux gestes nettement verticaux, pour ne pas
                 // gêner le défilement horizontal entre les photos.
                 let t = value.translation
@@ -230,6 +251,7 @@ struct MemoryDetailView: View {
                 dragOffset = t.height
             }
             .onEnded { value in
+                guard !isZoomed else { return }
                 if dragOffset > 140 || value.predictedEndTranslation.height > 400 {
                     dismiss()
                 } else {
@@ -245,7 +267,11 @@ struct MemoryDetailView: View {
 private struct DetailPage: View {
 
     let memory: MemoryPhoto
+    /// Page affichée à l'écran : seule celle-ci lit sa vidéo.
+    let isActive: Bool
     let onLoad: (UIImage) -> Void
+    let onZoomChange: (Bool) -> Void
+    let onTap: () -> Void
 
     @State private var image: UIImage?
 
@@ -254,7 +280,7 @@ private struct DetailPage: View {
             Color.clear
 
             if memory.kind == .video, PremiumAccess.isUnlocked {
-                MemoryVideoView(memory: memory)
+                MemoryVideoView(memory: memory, isActive: isActive)
             } else if memory.kind == .livePhoto, PremiumAccess.isUnlocked {
                 // L'image fixe s'affiche d'abord ; la Live Photo la remplace dès
                 // qu'elle est chargée (appui long pour la lire).
@@ -264,14 +290,18 @@ private struct DetailPage: View {
                     }
                     MemoryLivePhotoView(memory: memory)
                 }
+                .contentShape(Rectangle())
+                .onTapGesture(perform: onTap)
             } else if let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
+                ZoomableImageView(image: image, onZoomChange: onZoomChange, onSingleTap: onTap)
+                    .ignoresSafeArea()
                     .transition(.opacity)
             } else {
                 ProgressView()
                     .tint(MemoryDetailView.light.opacity(0.6))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .contentShape(Rectangle())
+                    .onTapGesture(perform: onTap)
             }
         }
         .accessibilityElement()
@@ -281,7 +311,8 @@ private struct DetailPage: View {
             guard image == nil, memory.kind != .video else { return }
             // Taille généreuse : PhotoKit renvoie au plus la taille réelle de la
             // photo, donc on ne gaspille rien sur les images plus petites.
-            let target = CGSize(width: 2400, height: 2400)
+            // Elle garde aussi la photo nette quand on zoome.
+            let target = CGSize(width: 3000, height: 3000)
             let data = await MemoriesFetcher.imageData(
                 for: memory.id,
                 targetSize: target,
@@ -292,5 +323,156 @@ private struct DetailPage: View {
             withAnimation(.easeOut(duration: 0.3)) { image = loaded }
             onLoad(loaded)
         }
+    }
+}
+
+// MARK: - Zoom
+
+/// Photo zoomable : pincement (jusqu'à 4×), double toucher pour zoomer sur un
+/// point ou revenir à la taille normale, déplacement dans la photo zoomée.
+/// S'appuie sur `UIScrollView`, qui gère ces gestes nativement ; à la taille
+/// normale, le balayage horizontal reste libre pour passer à la photo suivante.
+private struct ZoomableImageView: UIViewRepresentable {
+
+    let image: UIImage
+    let onZoomChange: (Bool) -> Void
+    let onSingleTap: () -> Void
+
+    func makeUIView(context: Context) -> ZoomScrollView {
+        let view = ZoomScrollView()
+        view.delegate = context.coordinator
+        view.image = image
+
+        let doubleTap = UITapGestureRecognizer(
+            target: context.coordinator,
+            action: #selector(Coordinator.handleDoubleTap(_:))
+        )
+        doubleTap.numberOfTapsRequired = 2
+        let singleTap = UITapGestureRecognizer(
+            target: context.coordinator,
+            action: #selector(Coordinator.handleSingleTap(_:))
+        )
+        // Le toucher simple attend d'être sûr que ce n'est pas un double toucher.
+        singleTap.require(toFail: doubleTap)
+        view.addGestureRecognizer(doubleTap)
+        view.addGestureRecognizer(singleTap)
+        return view
+    }
+
+    func updateUIView(_ view: ZoomScrollView, context: Context) {
+        context.coordinator.parent = self
+        if view.image !== image {
+            view.image = image
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
+
+    final class Coordinator: NSObject, UIScrollViewDelegate {
+        var parent: ZoomableImageView
+        private var wasZoomed = false
+
+        init(parent: ZoomableImageView) {
+            self.parent = parent
+        }
+
+        func viewForZooming(in scrollView: UIScrollView) -> UIView? {
+            (scrollView as? ZoomScrollView)?.imageView
+        }
+
+        func scrollViewDidZoom(_ scrollView: UIScrollView) {
+            (scrollView as? ZoomScrollView)?.centerContent()
+            let zoomed = scrollView.zoomScale > scrollView.minimumZoomScale + 0.01
+            if zoomed != wasZoomed {
+                wasZoomed = zoomed
+                parent.onZoomChange(zoomed)
+            }
+        }
+
+        @objc func handleDoubleTap(_ gesture: UITapGestureRecognizer) {
+            guard let view = gesture.view as? ZoomScrollView else { return }
+            if view.zoomScale > view.minimumZoomScale + 0.01 {
+                view.setZoomScale(view.minimumZoomScale, animated: true)
+            } else {
+                // Zoom 2,5× centré sur le point touché.
+                let point = gesture.location(in: view.imageView)
+                let scale: CGFloat = 2.5
+                let size = CGSize(width: view.bounds.width / scale, height: view.bounds.height / scale)
+                let rect = CGRect(
+                    x: point.x - size.width / 2,
+                    y: point.y - size.height / 2,
+                    width: size.width,
+                    height: size.height
+                )
+                view.zoom(to: rect, animated: true)
+            }
+        }
+
+        @objc func handleSingleTap(_ gesture: UITapGestureRecognizer) {
+            parent.onSingleTap()
+        }
+    }
+}
+
+/// Vue de défilement qui contient la photo, ajustée à l'écran puis centrée.
+private final class ZoomScrollView: UIScrollView {
+
+    let imageView = UIImageView()
+    private var fittedForSize: CGSize = .zero
+
+    var image: UIImage? {
+        get { imageView.image }
+        set {
+            imageView.image = newValue
+            fittedForSize = .zero
+            setZoomScale(minimumZoomScale, animated: false)
+            setNeedsLayout()
+        }
+    }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        minimumZoomScale = 1
+        maximumZoomScale = 4
+        bouncesZoom = true
+        alwaysBounceVertical = false
+        alwaysBounceHorizontal = false
+        showsVerticalScrollIndicator = false
+        showsHorizontalScrollIndicator = false
+        contentInsetAdjustmentBehavior = .never
+        decelerationRate = .fast
+        backgroundColor = .clear
+        imageView.contentMode = .scaleAspectFit
+        imageView.isUserInteractionEnabled = true
+        addSubview(imageView)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) n'est pas utilisé")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // On ne recalcule l'ajustement qu'à la taille normale, et seulement
+        // si l'écran a changé (rotation) : jamais pendant un zoom.
+        guard zoomScale <= minimumZoomScale + 0.001,
+              bounds.size != fittedForSize,
+              bounds.width > 0, bounds.height > 0,
+              let image = imageView.image,
+              image.size.width > 0, image.size.height > 0 else { return }
+
+        let ratio = min(bounds.width / image.size.width, bounds.height / image.size.height)
+        let fitted = CGSize(width: image.size.width * ratio, height: image.size.height * ratio)
+        imageView.frame = CGRect(origin: .zero, size: fitted)
+        contentSize = fitted
+        fittedForSize = bounds.size
+        centerContent()
+    }
+
+    /// Centre la photo quand elle est plus petite que l'écran.
+    func centerContent() {
+        let horizontal = max(0, (bounds.width - contentSize.width) / 2)
+        let vertical = max(0, (bounds.height - contentSize.height) / 2)
+        contentInset = UIEdgeInsets(top: vertical, left: horizontal, bottom: vertical, right: horizontal)
     }
 }

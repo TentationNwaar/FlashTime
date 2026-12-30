@@ -1,0 +1,42 @@
+=== PRODUCT: flashtime.premium.unlock ("FlashTime Premium") ===
+Type: Non-consumable, one-time purchase, 2.99 EUR. No subscription.
+
+What it unlocks:
+- Alternative Home Screen widget styles (Instant print, Photo only, Fine frame)
+- Favourite photos (heart icon; favourites appear twice as often in the widget; Favourites section opened from the heart icon in the top bar)
+- Colour themes (Cream, Pure black, Midnight)
+- Videos of the day (played with sound) and animated Live Photos in the app
+
+How to find it:
+Open the app, tap the settings icon (top right) > "Discover Premium". Locked features in Settings (themes, widget styles, videos toggle) and the heart icon on the main screen also open this screen.
+"Restore purchases" is on the same screen and in Settings > About.
+
+Notes:
+Payment is fully handled by Apple via StoreKit 2. The app only verifies the signed transaction on device. No data is collected and no account is required.
+
+=== PRODUCT: flashtime.tip.small ("Small thanks") ===
+Type: Consumable tip, 0.99 EUR. Optional; unlocks nothing.
+
+How to find it:
+Open the app, tap the settings icon (top right) > "Discover Premium". The tip is shown on the same Premium screen under "Support FlashTime", together with the other two tips (flashtime.tip.medium, flashtime.tip.large).
+
+Notes:
+Payment is fully handled by Apple via StoreKit 2. The app only verifies the signed transaction on device. No data is collected and no account is required.
+
+=== PRODUCT: flashtime.tip.medium ("Big thanks") ===
+Type: Consumable tip, 2.99 EUR. Optional; unlocks nothing.
+
+How to find it:
+Open the app, tap the settings icon (top right) > "Discover Premium". The tip is shown on the same Premium screen under "Support FlashTime", together with the other two tips (flashtime.tip.small, flashtime.tip.large).
+
+Notes:
+Payment is fully handled by Apple via StoreKit 2. The app only verifies the signed transaction on device. No data is collected and no account is required.
+
+=== PRODUCT: flashtime.tip.large ("Huge thanks") ===
+Type: Consumable tip, 4.99 EUR. Optional; unlocks nothing.
+
+How to find it:
+Open the app, tap the settings icon (top right) > "Discover Premium". The tip is shown on the same Premium screen under "Support FlashTime", together with the other two tips (flashtime.tip.small, flashtime.tip.medium).
+
+Notes:
+Payment is fully handled by Apple via StoreKit 2. The app only verifies the signed transaction on device. No data is collected and no account is required.

@@ -12,10 +12,12 @@ import UIKit
 /// - balayage vers le bas : fermeture ;
 /// - pincement ou double toucher : zoom sur la photo ;
 /// - toucher : masque ou réaffiche les commandes ;
-/// - barre inférieure : partager, masquer du widget.
+/// - barre inférieure : partager, favori, masquer du widget, ouvrir Photos,
+///   supprimer.
 struct MemoryDetailView: View {
 
-    let memories: [MemoryPhoto]
+    /// Liste reçue à l'ouverture ; voir `memories` pour celle affichée.
+    private let allMemories: [MemoryPhoto]
     let isHidden: (MemoryPhoto) -> Bool
     let onToggleHidden: (MemoryPhoto) -> Void
     /// Prévient l'écran appelant qu'un favori a changé.
@@ -40,6 +42,14 @@ struct MemoryDetailView: View {
     /// Vrai pendant un zoom : le glissement vers le bas sert alors à se
     /// déplacer dans la photo, plus à fermer.
     @State private var isZoomed = false
+    /// Photos supprimées depuis cette vue, retirées du défilement.
+    @State private var deletedIDs: Set<String> = []
+    @State private var isDeleting = false
+    @State private var deletionFailed = false
+
+    private var memories: [MemoryPhoto] {
+        allMemories.filter { !deletedIDs.contains($0.id) }
+    }
 
     init(
         memories: [MemoryPhoto],
@@ -48,7 +58,7 @@ struct MemoryDetailView: View {
         onToggleHidden: @escaping (MemoryPhoto) -> Void,
         onFavoritesChanged: @escaping () -> Void = {}
     ) {
-        self.memories = memories
+        self.allMemories = memories
         self.isHidden = isHidden
         self.onToggleHidden = onToggleHidden
         self.onFavoritesChanged = onFavoritesChanged
@@ -94,6 +104,9 @@ struct MemoryDetailView: View {
         }
         .statusBarHidden(!showsChrome)
         .sheet(isPresented: $showPremium) { PremiumView() }
+        .alert(L10n.deleteFailed, isPresented: $deletionFailed) {
+            Button(L10n.close, role: .cancel) {}
+        }
         .sensoryFeedback(.selection, trigger: hiddenToggleCount)
     }
 
@@ -159,7 +172,7 @@ struct MemoryDetailView: View {
         // Lecture de hiddenToggleCount : la vue se recalcule après un changement.
         let hidden = hiddenToggleCount >= 0 && isHidden(memory)
 
-        return HStack(spacing: 14) {
+        return HStack(spacing: 12) {
             if let image = images[memory.id] {
                 let shared = Image(uiImage: image)
                 ShareLink(
@@ -209,6 +222,38 @@ struct MemoryDetailView: View {
                     openURL(url)
                 }
             }
+
+            // Pas de confirmation maison : iOS affiche toujours la sienne.
+            iconButton("trash", label: L10n.deletePhoto) {
+                Task { await delete(memory) }
+            }
+            .disabled(isDeleting)
+        }
+    }
+
+    private func delete(_ memory: MemoryPhoto) async {
+        guard !isDeleting else { return }
+        isDeleting = true
+        defer { isDeleting = false }
+
+        switch await PhotoLibrary.delete(id: memory.id) {
+        case .cancelled:
+            return
+        case .failed:
+            deletionFailed = true
+        case .deleted:
+            favoriteIDs = FavoritePhotos.identifiers
+            onFavoritesChanged()
+            let list = memories
+            guard let index = list.firstIndex(where: { $0.id == memory.id }), list.count > 1 else {
+                dismiss()
+                return
+            }
+            // On passe à la suivante (ou à la précédente en fin de liste).
+            let next = index + 1 < list.count ? list[index + 1] : list[index - 1]
+            images[memory.id] = nil
+            currentID = next.id
+            deletedIDs.insert(memory.id)
         }
     }
 

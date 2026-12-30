@@ -60,25 +60,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlashTime liest die Aufnahmedaten Ihrer Fotos, um Ihnen die Bilder zu zeigen, die an diesem Tag in früheren Jahren entstanden sind. Ihre Fotos verlassen nie Ihr Gerät."
+            "value" : "FlashTime zeigt Ihnen die Fotos, die an diesem Tag in früheren Jahren entstanden sind, und löscht ein Foto nur, wenn Sie es verlangen. Ihre Fotos verlassen nie Ihr Gerät."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlashTime reads the dates of your photos to show the ones taken on this day in previous years. Your photos never leave your device."
+            "value" : "FlashTime shows the photos taken on this day in previous years, and deletes a photo only when you ask it to. Your photos never leave your device."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlashTime lit les dates de vos photos pour afficher celles prises ce même jour les années précédentes. Vos photos ne quittent jamais votre appareil."
+            "value" : "FlashTime affiche les photos prises ce même jour les années précédentes et n'en supprime une que si vous le demandez. Vos photos ne quittent jamais votre appareil."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlashTime legge le date delle tue foto per mostrarti quelle scattate in questo giorno negli anni precedenti. Le tue foto non lasciano mai il dispositivo."
+            "value" : "FlashTime mostra le foto scattate in questo giorno negli anni precedenti ed elimina una foto solo se lo chiedi tu. Le tue foto non lasciano mai il dispositivo."
           }
         }
       }

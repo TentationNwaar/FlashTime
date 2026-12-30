@@ -578,7 +578,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.photography";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 BubbleBlack";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "FlashTime reads the dates of your photos to show the ones taken on this day in previous years. Your photos never leave your device.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "FlashTime shows the photos taken on this day in previous years, and deletes a photo only when you ask it to. Your photos never leave your device.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -617,7 +617,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.photography";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 BubbleBlack";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "FlashTime reads the dates of your photos to show the ones taken on this day in previous years. Your photos never leave your device.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "FlashTime shows the photos taken on this day in previous years, and deletes a photo only when you ask it to. Your photos never leave your device.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

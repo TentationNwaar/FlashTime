@@ -147,6 +147,13 @@ nonisolated enum L10n {
     static var openInPhotos: String {
         tr("Open in Photos", "Ouvrir dans Photos", "Apri in Foto", "In Fotos öffnen")
     }
+    static var deletePhoto: String {
+        tr("Delete photo", "Supprimer la photo", "Elimina foto", "Foto löschen")
+    }
+    static var deleteFailed: String {
+        tr("This photo couldn't be deleted.", "Impossible de supprimer cette photo.",
+           "Impossibile eliminare questa foto.", "Dieses Foto konnte nicht gelöscht werden.")
+    }
     static var share: String { tr("Share", "Partager", "Condividi", "Teilen") }
     static var today: String { tr("Today", "Aujourd'hui", "Oggi", "Heute") }
     static var next: String { tr("Next", "Suivant", "Avanti", "Weiter") }

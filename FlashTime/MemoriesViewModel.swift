@@ -45,6 +45,10 @@ final class MemoriesViewModel: ObservableObject {
     /// arrivée après un changement de jour rapide, est ignorée.
     private var loadToken = UUID()
 
+    /// Créé à la première recherche autorisée.
+    private var libraryObserver: PhotoLibraryObserver?
+    private var libraryRefresh: Task<Void, Never>?
+
     // MARK: - Données dérivées
 
     /// Souvenirs regroupés par ancienneté, du plus ancien au plus récent.
@@ -92,7 +96,8 @@ final class MemoriesViewModel: ObservableObject {
 
     // MARK: - Chargement
 
-    func reload() async {
+    /// `quietly` : actualisation de fond, sans repasser par « recherche… ».
+    func reload(quietly: Bool = false) async {
         guard accessState.canReadLibrary else {
             memories = []
             fallbackDate = nil
@@ -100,9 +105,11 @@ final class MemoriesViewModel: ObservableObject {
             return
         }
 
+        observeLibrary()
+
         let token = UUID()
         loadToken = token
-        isLoading = true
+        if !quietly { isLoading = true }
 
         let settings = self.settings
         let reference = referenceDate
@@ -133,6 +140,28 @@ final class MemoriesViewModel: ObservableObject {
         isLoading = false
         hasLoaded = true
         WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    private func observeLibrary() {
+        guard libraryObserver == nil else { return }
+        libraryObserver = PhotoLibraryObserver { [weak self] in
+            Task { @MainActor [weak self] in self?.libraryDidChange() }
+        }
+    }
+
+    /// PhotoKit enchaîne souvent plusieurs notifications (synchro iCloud) :
+    /// on attend une courte accalmie avant de relancer la recherche.
+    private func libraryDidChange() {
+        libraryRefresh?.cancel()
+        libraryRefresh = Task {
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            refreshHidden()
+            refreshFavorites()
+            await reload(quietly: true)
+            // Les photos disparues ne doivent pas rester sélectionnées.
+            selection.formIntersection(memories.map(\.id))
+        }
     }
 
     /// Appelé au retour au premier plan : si l'utilisateur consultait

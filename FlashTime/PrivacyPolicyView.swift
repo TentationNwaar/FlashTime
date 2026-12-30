@@ -19,12 +19,12 @@ nonisolated struct PrivacyPolicyContent: Sendable {
         case .english:
             return PrivacyPolicyContent(
                 title: "Privacy policy",
-                updated: "Effective date: 29 October 2026",
+                updated: "Effective date: 30 December 2026",
                 sections: [
                     ("In short",
                      "FlashTime does not collect, transmit, share or sell any personal data. The app works entirely on your device: no account, no server, no tracking."),
                     ("Access to your photos",
-                     "With your permission, FlashTime reads your photo library through Apple's Photos framework in order to find the photos taken on the same day in previous years. Photos and their dates are processed only on your device, to be displayed in the app and in the widget. They are never copied to a server. You can change or revoke this access at any time in Settings › Privacy & Security › Photos."),
+                     "With your permission, FlashTime reads your photo library through Apple's Photos framework in order to find the photos taken on the same day in previous years. Photos and their dates are processed only on your device, to be displayed in the app and in the widget. They are never copied to a server. If you tap the delete button, iOS asks you to confirm and then moves that photo to Recently Deleted; FlashTime never deletes a photo on its own. You can change or revoke this access at any time in Settings › Privacy & Security › Photos."),
                     ("Data stored on your device",
                      "Your settings (time window, screenshot filter, language), the list of photos you hide from the widget or mark as favourites (technical identifiers, not the images themselves), your theme and widget style, and the progress of the tutorial are stored locally, in a space shared only between the app and its widget. This data never leaves your device and is deleted when you uninstall the app."),
                     ("iCloud Photos",
@@ -46,12 +46,12 @@ nonisolated struct PrivacyPolicyContent: Sendable {
         case .french:
             return PrivacyPolicyContent(
                 title: "Politique de confidentialité",
-                updated: "Date d'entrée en vigueur : 29 octobre 2026",
+                updated: "Date d'entrée en vigueur : 30 décembre 2026",
                 sections: [
                     ("En bref",
                      "FlashTime ne collecte, ne transmet, ne partage et ne vend aucune donnée personnelle. L'app fonctionne entièrement sur votre appareil : ni compte, ni serveur, ni pistage."),
                     ("Accès à vos photos",
-                     "Avec votre autorisation, FlashTime lit votre photothèque au moyen du framework Photos d'Apple afin de retrouver les photos prises le même jour les années précédentes. Les photos et leurs dates sont traitées uniquement sur votre appareil, pour être affichées dans l'app et dans le widget. Elles ne sont jamais copiées vers un serveur. Vous pouvez modifier ou retirer cet accès à tout moment dans Réglages › Confidentialité et sécurité › Photos."),
+                     "Avec votre autorisation, FlashTime lit votre photothèque au moyen du framework Photos d'Apple afin de retrouver les photos prises le même jour les années précédentes. Les photos et leurs dates sont traitées uniquement sur votre appareil, pour être affichées dans l'app et dans le widget. Elles ne sont jamais copiées vers un serveur. Si vous touchez le bouton de suppression, iOS vous demande de confirmer puis place la photo dans Supprimées récemment ; FlashTime ne supprime jamais une photo de sa propre initiative. Vous pouvez modifier ou retirer cet accès à tout moment dans Réglages › Confidentialité et sécurité › Photos."),
                     ("Données conservées sur votre appareil",
                      "Vos réglages (fenêtre de temps, filtre des captures d'écran, langue), la liste des photos que vous écartez du widget ou marquez comme favorites (des identifiants techniques, pas les images elles-mêmes), votre thème et votre style de widget, et l'avancement du tutoriel sont enregistrés localement, dans un espace partagé uniquement entre l'app et son widget. Ces données ne quittent jamais votre appareil et sont supprimées lors de la désinstallation de l'app."),
                     ("Photos iCloud",
@@ -73,12 +73,12 @@ nonisolated struct PrivacyPolicyContent: Sendable {
         case .italian:
             return PrivacyPolicyContent(
                 title: "Informativa sulla privacy",
-                updated: "Data di entrata in vigore: 29 ottobre 2026",
+                updated: "Data di entrata in vigore: 30 dicembre 2026",
                 sections: [
                     ("In breve",
                      "FlashTime non raccoglie, trasmette, condivide né vende alcun dato personale. L'app funziona interamente sul tuo dispositivo: nessun account, nessun server, nessun tracciamento."),
                     ("Accesso alle tue foto",
-                     "Con la tua autorizzazione, FlashTime legge la tua libreria fotografica tramite il framework Foto di Apple per trovare le foto scattate nello stesso giorno negli anni precedenti. Le foto e le loro date vengono elaborate esclusivamente sul tuo dispositivo, per essere mostrate nell'app e nel widget. Non vengono mai copiate su un server. Puoi modificare o revocare questo accesso in qualsiasi momento in Impostazioni › Privacy e sicurezza › Foto."),
+                     "Con la tua autorizzazione, FlashTime legge la tua libreria fotografica tramite il framework Foto di Apple per trovare le foto scattate nello stesso giorno negli anni precedenti. Le foto e le loro date vengono elaborate esclusivamente sul tuo dispositivo, per essere mostrate nell'app e nel widget. Non vengono mai copiate su un server. Se tocchi il pulsante di eliminazione, iOS ti chiede conferma e poi sposta la foto in Eliminati di recente; FlashTime non elimina mai una foto di propria iniziativa. Puoi modificare o revocare questo accesso in qualsiasi momento in Impostazioni › Privacy e sicurezza › Foto."),
                     ("Dati conservati sul dispositivo",
                      "Le tue impostazioni (intervallo di tempo, filtro degli screenshot, lingua), l'elenco delle foto che nascondi dal widget o segni come preferite (identificativi tecnici, non le immagini), il tema e lo stile del widget e l'avanzamento del tutorial sono salvati localmente, in uno spazio condiviso solo tra l'app e il suo widget. Questi dati non lasciano mai il dispositivo e vengono eliminati quando disinstalli l'app."),
                     ("Foto di iCloud",
@@ -100,12 +100,12 @@ nonisolated struct PrivacyPolicyContent: Sendable {
         case .german:
             return PrivacyPolicyContent(
                 title: "Datenschutzerklärung",
-                updated: "Gültig ab: 29. Oktober 2026",
+                updated: "Gültig ab: 30. Dezember 2026",
                 sections: [
                     ("Kurz gesagt",
                      "FlashTime erhebt, übermittelt, teilt oder verkauft keine personenbezogenen Daten. Die App arbeitet vollständig auf Ihrem Gerät: kein Konto, kein Server, kein Tracking."),
                     ("Zugriff auf Ihre Fotos",
-                     "Mit Ihrer Erlaubnis liest FlashTime Ihre Fotomediathek über das Fotos-Framework von Apple, um Fotos zu finden, die in früheren Jahren am selben Tag aufgenommen wurden. Die Fotos und ihre Aufnahmedaten werden ausschließlich auf Ihrem Gerät verarbeitet, um sie in der App und im Widget anzuzeigen. Sie werden niemals auf einen Server kopiert. Sie können diesen Zugriff jederzeit unter Einstellungen › Datenschutz & Sicherheit › Fotos ändern oder widerrufen."),
+                     "Mit Ihrer Erlaubnis liest FlashTime Ihre Fotomediathek über das Fotos-Framework von Apple, um Fotos zu finden, die in früheren Jahren am selben Tag aufgenommen wurden. Die Fotos und ihre Aufnahmedaten werden ausschließlich auf Ihrem Gerät verarbeitet, um sie in der App und im Widget anzuzeigen. Sie werden niemals auf einen Server kopiert. Wenn Sie auf die Löschtaste tippen, fragt iOS nach einer Bestätigung und verschiebt das Foto dann in „Zuletzt gelöscht“; FlashTime löscht nie von sich aus ein Foto. Sie können diesen Zugriff jederzeit unter Einstellungen › Datenschutz & Sicherheit › Fotos ändern oder widerrufen."),
                     ("Auf Ihrem Gerät gespeicherte Daten",
                      "Ihre Einstellungen (Zeitraum, Filter für Bildschirmfotos, Sprache), die Liste der Fotos, die Sie im Widget ausblenden oder als Favoriten markieren (technische Kennungen, nicht die Bilder selbst), Ihr Thema und Widget-Stil sowie der Fortschritt des Tutorials werden lokal gespeichert, in einem Bereich, den nur die App und ihr Widget gemeinsam nutzen. Diese Daten verlassen Ihr Gerät nie und werden beim Löschen der App entfernt."),
                     ("iCloud-Fotos",

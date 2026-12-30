@@ -132,7 +132,7 @@ scroll to "Support FlashTime".
 | URL marketing | https://tentationnwaar.github.io/FlashTime/ (facultatif) |
 | Version | 1.0 |
 | Copyright | 2026 BubbleBlack |
-| Build | le build 2 (ou le plus récent) une fois traité |
+| Build | le build 3 (ou le plus récent) une fois traité |
 | Achats intégrés et abonnements | cocher les 4 produits |
 | Game Center | non coché |
 | Connexion requise | non coché |
@@ -149,8 +149,10 @@ same calendar day in previous years, in the app and in a Home Screen widget.
 - If the review device has no photo taken on today's date in a previous year,
   the app shows the most recent memories before that date, with a banner
   explaining it. The arrows under the title browse other days.
-- Full screen: pinch or double-tap to zoom; the last button opens the Photos
+- Full screen: pinch or double-tap to zoom. The photo icon opens the Photos
   app (iOS does not allow opening a specific photo in Photos).
+- Full screen, trash button: deletes the displayed photo only when the user
+  taps it. iOS asks for confirmation, then moves the photo to Recently Deleted.
 - Widget: long-press the Home Screen > Edit > Add Widget > FlashTime. The
   arrows on the widget switch between the memories of the day.
 - In-app purchases: FlashTime Premium (non-consumable, one-time) and three
@@ -407,7 +409,7 @@ silencieuse. Image d'aperçu (poster frame) conseillée : 00:01 (le widget).
 ## 9. Ordre conseillé
 
 1. Sections 1 à 5 (une seule fois).
-2. Envoyer le build depuis Xcode (numéro de build 2), attendre l'e-mail.
+2. Envoyer le build depuis Xcode (numéro de build 3), attendre l'e-mail.
 3. Page de la version : textes des 4 langues (section 7), ressources (section 8).
 4. Rattacher le build et cocher les 4 achats intégrés (section 6).
 5. **Ajouter pour vérification** › **Soumettre pour vérification**.
